@@ -1,0 +1,15 @@
+{
+  "name": "android-web-game",
+  "version": "1.0.0",
+  "description": "Game built with web technologies and wrapped with Capacitor",
+  "scripts": {
+    "build": "echo \"Static web game ready\""
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
