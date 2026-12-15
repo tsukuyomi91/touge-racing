@@ -1,0 +1,72 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'game-update.zip'
+      - 'www/**'
+      - 'capacitor.config.json'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack game-update.zip into www
+        run: |
+          if [ -f "game-update.zip" ]; then
+            rm -rf www
+            mkdir -p www
+            unzip -o game-update.zip -d www
+            if [ ! -f "www/index.html" ]; then
+              nested_dir=$(find www -maxdepth 2 -name "index.html" -exec dirname {} \; | head -n 1)
+              if [ -n "$nested_dir" ] && [ "$nested_dir" != "www" ]; then
+                mv "$nested_dir"/* www/
+              fi
+            fi
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Add Android platform if missing
+        run: |
+          mkdir -p www
+          if [ ! -f "www/index.html" ]; then
+            echo "<h1>Placeholder Game</h1>" > www/index.html
+          fi
+          if [ ! -d "android" ]; then
+            npx cap add android
+          else
+            npx cap sync android
+          fi
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
