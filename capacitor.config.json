@@ -1,0 +1,8 @@
+{
+  "appId": "com.example.game",
+  "appName": "My Game",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
